@@ -2,11 +2,13 @@
 
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
+import { motion, AnimatePresence } from "framer-motion";
 import { Send, Bot, User, Film, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { MovieRecommendation } from "@/src/types/api";
+import { TypingIndicator } from "@/src/components/chat/TypingIndicator";
 
 type Message = {
   id: string;
@@ -22,7 +24,8 @@ export default function ChatPage() {
     {
       id: "init",
       role: "agent",
-      content: "你好！我是你的专属电影推荐助手。想看点什么？",
+      content:
+        "Hello! I am your personal movie recommendation assistant. What would you like to watch?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -70,7 +73,7 @@ export default function ChatPage() {
         role: "agent",
         content: "",
         isTyping: true,
-        currentStage: "请求已发送...",
+        currentStage: "Request sent...",
       },
     ]);
 
@@ -133,7 +136,7 @@ export default function ChatPage() {
                 const newMsg = { ...msg };
 
                 if (event === "stage") {
-                  newMsg.currentStage = `系统正在处理: ${data.stage || "分析中"}...`;
+                  newMsg.currentStage = `Processing: ${data.stage || "Analyzing"}...`;
                 } else if (event === "token") {
                   newMsg.isTyping = false;
                   newMsg.currentStage = undefined;
@@ -201,7 +204,8 @@ export default function ChatPage() {
             ? {
                 id: typingMsgId,
                 role: "agent",
-                content: "抱歉，连接到推荐服务时遇到问题。请稍后再试。",
+                content:
+                  "Sorry, there was an issue connecting to the recommendation service. Please try again later.",
                 isTyping: false,
                 currentStage: undefined,
               }
@@ -214,8 +218,15 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#0a0a0a] text-zinc-100 selection:bg-indigo-500/30 font-sans">
-      <header className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-black/40 backdrop-blur-xl sticky top-0 z-20">
+    <div className="flex flex-col h-screen bg-[#050505] text-zinc-100 selection:bg-indigo-500/30 font-sans relative overflow-hidden">
+      {/* Cool Background Setup (Aceternity style) */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.15)_0%,rgba(0,0,0,0)_50%)]" />
+        <div className="absolute top-[-10%] -left-10 w-[40rem] h-[40rem] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute bottom-[-10%] -right-10 w-[40rem] h-[40rem] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
+      </div>
+
+      <header className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-black/10 backdrop-blur-xl sticky top-0 z-20">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
             <Film className="w-5 h-5 text-white" />
@@ -224,7 +235,7 @@ export default function ChatPage() {
             <h1 className="text-lg font-medium tracking-wide">
               MoviesRec Agent
             </h1>
-            <p className="text-xs text-zinc-500">基于 LangGraph 驱动</p>
+            <p className="text-xs text-zinc-500">Powered by LangGraph</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -236,91 +247,90 @@ export default function ChatPage() {
       </header>
 
       <div
-        className="flex-1 overflow-y-auto px-4 py-8 scroll-smooth"
+        className="flex-1 overflow-y-auto px-4 py-8 scroll-smooth relative z-10"
         onScroll={handleScroll}
         ref={scrollRef}
       >
-        <div className="max-w-4xl mx-auto space-y-8 pb-32">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
-            >
-              <div
-                className={`flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center shadow-xl ${
-                  msg.role === "agent"
-                    ? "bg-[#18181b] border border-white/10 text-indigo-400"
-                    : "bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white"
-                }`}
+        <div className="max-w-4xl mx-auto space-y-8 pb-32 relative">
+          <AnimatePresence initial={false}>
+            {messages.map((msg) => (
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
               >
-                {msg.role === "agent" ? (
-                  <Bot className="w-5 h-5" />
-                ) : (
-                  <User className="w-5 h-5" />
-                )}
-              </div>
+                <div
+                  className={`flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center shadow-xl ${
+                    msg.role === "agent"
+                      ? "bg-[#18181b] border border-white/10 text-indigo-400"
+                      : "bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white"
+                  }`}
+                >
+                  {msg.role === "agent" ? (
+                    <Bot className="w-5 h-5" />
+                  ) : (
+                    <User className="w-5 h-5" />
+                  )}
+                </div>
 
-              <div
-                className={`flex flex-col max-w-[85%] ${msg.role === "user" ? "items-end" : "items-start"} gap-2`}
-              >
-                {msg.isTyping || msg.currentStage ? (
-                  <div className="p-4 rounded-2xl bg-[#18181b]/80 border border-white/5 backdrop-blur-md rounded-tl-sm flex flex-col gap-3 min-w-[240px]">
-                    <div className="flex items-center gap-3 text-indigo-400/80">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span className="text-sm font-medium tracking-wide">
-                        {msg.currentStage || "Agent 分析中..."}
-                      </span>
+                <div
+                  className={`flex flex-col max-w-[85%] ${msg.role === "user" ? "items-end" : "items-start"} gap-2`}
+                >
+                  {msg.isTyping || msg.currentStage ? (
+                    <TypingIndicator currentStage={msg.currentStage} />
+                  ) : null}
+
+                  {!msg.isTyping && !msg.currentStage && (
+                    <div
+                      className={`p-5 rounded-3xl ${
+                        msg.role === "user"
+                          ? "bg-indigo-600 text-white rounded-tr-sm shadow-lg shadow-indigo-900/20"
+                          : "bg-[#18181b] border border-white/5 text-zinc-300 rounded-tl-sm backdrop-blur-md shadow-2xl"
+                      }`}
+                    >
+                      <div className="prose prose-invert prose-p:leading-relaxed max-w-none text-[15px]">
+                        <ReactMarkdown>
+                          {msg.content ||
+                            (msg.role === "agent" &&
+                            !msg.recommendations?.length
+                              ? "No content"
+                              : "")}
+                        </ReactMarkdown>
+                      </div>
                     </div>
-                  </div>
-                ) : null}
+                  )}
 
-                {!msg.isTyping && !msg.currentStage && (
-                  <div
-                    className={`p-5 rounded-3xl ${
-                      msg.role === "user"
-                        ? "bg-indigo-600 text-white rounded-tr-sm shadow-lg shadow-indigo-900/20"
-                        : "bg-[#18181b] border border-white/5 text-zinc-300 rounded-tl-sm backdrop-blur-md shadow-2xl"
-                    }`}
-                  >
-                    <div className="prose prose-invert prose-p:leading-relaxed max-w-none text-[15px]">
-                      <ReactMarkdown>
-                        {msg.content ||
-                          (msg.role === "agent" && !msg.recommendations?.length
-                            ? "暂无内容"
-                            : "")}
-                      </ReactMarkdown>
-                    </div>
-                  </div>
-                )}
-
-                {msg.recommendations && msg.recommendations.length > 0 && (
-                  <div className="mt-2 grid gap-4 grid-cols-1 sm:grid-cols-2 w-full">
-                    {msg.recommendations.map((rec) => (
-                      <Card
-                        key={rec.id}
-                        className="bg-[#18181b] border-white/5 hover:border-indigo-500/50 hover:bg-[#202023] transition-all cursor-pointer group shadow-xl"
-                      >
-                        <CardHeader className="p-5">
-                          <div className="flex items-start justify-between gap-4">
-                            <CardTitle className="text-base font-medium text-zinc-100 group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
-                              {rec.title}
-                            </CardTitle>
-                            <div className="p-2 rounded-lg bg-white/5 text-zinc-500 group-hover:bg-indigo-500/10 group-hover:text-indigo-400 transition-colors">
-                              <Film className="w-4 h-4" />
+                  {msg.recommendations && msg.recommendations.length > 0 && (
+                    <div className="mt-2 grid gap-4 grid-cols-1 sm:grid-cols-2 w-full">
+                      {msg.recommendations.map((rec) => (
+                        <Card
+                          key={rec.id}
+                          className="bg-[#18181b] border-white/5 hover:border-indigo-500/50 hover:bg-[#202023] transition-all cursor-pointer group shadow-xl"
+                        >
+                          <CardHeader className="p-5">
+                            <div className="flex items-start justify-between gap-4">
+                              <CardTitle className="text-base font-medium text-zinc-100 group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
+                                {rec.title}
+                              </CardTitle>
+                              <div className="p-2 rounded-lg bg-white/5 text-zinc-500 group-hover:bg-indigo-500/10 group-hover:text-indigo-400 transition-colors">
+                                <Film className="w-4 h-4" />
+                              </div>
                             </div>
-                          </div>
-                        </CardHeader>
-                      </Card>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
+                          </CardHeader>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent pt-24">
+      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent pt-24 z-20">
         <div className="max-w-4xl mx-auto relative group">
           <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 rounded-[2rem] blur opacity-20 group-focus-within:opacity-40 transition duration-1000 group-hover:duration-200" />
           <div className="relative bg-[#18181b] border border-white/10 rounded-[1.5rem] shadow-2xl overflow-hidden flex items-end">
@@ -333,7 +343,7 @@ export default function ChatPage() {
                   handleSend();
                 }
               }}
-              placeholder="请输入您的心情或想看的电影..."
+              placeholder="Enter your mood or movies you'd like to watch..."
               className="w-full max-h-[200px] min-h-[60px] bg-transparent text-zinc-100 placeholder:text-zinc-600 px-6 py-5 focus:outline-none resize-none scrollbar-hide text-[15px]"
               disabled={isProcessing}
               rows={1}
