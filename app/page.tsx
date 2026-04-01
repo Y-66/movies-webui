@@ -8,6 +8,12 @@ import { ChatMessage } from "@/src/components/chat/ChatMessage";
 import { ChatInput } from "@/src/components/chat/ChatInput";
 import { ChatBackground } from "@/src/components/chat/ChatBackground";
 
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/src/components/layout/AppSidebar";
+import { fetchSessions, fetchSessionHistory, deleteSession } from "@/src/api/client";
+import { HistorySession, ChatMessage as ChatMessageAPI } from "@/src/types/api";
+import { v4 as uuidv4 } from "uuid";
+
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -20,8 +26,76 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [sessionId] = useState("default");
+  const [sessionId, setSessionId] = useState("default");
+  const [sessions, setSessions] = useState<HistorySession[]>([]);
   const [isAutoScroll, setIsAutoScroll] = useState(true);
+
+  const loadSessions = async () => {
+    try {
+      const data = await fetchSessions();
+      setSessions(data);
+    } catch (e) {
+      console.error("Failed to load sessions", e);
+    }
+  };
+
+  useEffect(() => {
+    loadSessions();
+    handleSelectSession(sessionId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSelectSession = async (id: string) => {
+    setSessionId(id);
+    try {
+      const history = await fetchSessionHistory(id);
+      if (history.messages && history.messages.length > 0) {
+        setMessages(
+          history.messages.map((m: ChatMessageAPI, i: number) => ({
+            id: (m.data as { id?: string }).id || `history-${i}`,
+            role: m.type === "human" ? "user" : "agent",
+            content: m.data.content,
+          }))
+        );
+      } else {
+        setMessages([
+          {
+            id: "init",
+            role: "agent",
+            content:
+              "Hello! I am your personal movie recommendation assistant. What would you like to watch?",
+          },
+        ]);
+      }
+    } catch (e) {
+      console.error("Failed to load history", e);
+    }
+  };
+
+  const handleNewSession = () => {
+    const newId = uuidv4();
+    setSessionId(newId);
+    setMessages([
+      {
+        id: "init",
+        role: "agent",
+        content:
+          "Hello! I am your personal movie recommendation assistant. What would you like to watch?",
+      },
+    ]);
+  };
+
+  const handleDeleteSession = async (id: string) => {
+    try {
+      await deleteSession(id);
+      await loadSessions();
+      if (id === sessionId) {
+        handleNewSession();
+      }
+    } catch (e) {
+      console.error("Failed to delete session", e);
+    }
+  };
 
   const scrollToBottom = () => {
     if (scrollRef.current && isAutoScroll) {
@@ -203,34 +277,44 @@ export default function ChatPage() {
       );
     } finally {
       setIsProcessing(false);
+      loadSessions(); // Refresh sessions to show the new chat in sidebar
     }
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#050505] text-zinc-100 selection:bg-indigo-500/30 font-sans relative overflow-hidden">
-      <ChatBackground />
-      <ChatHeader />
-
-      <div
-        className="flex-1 overflow-y-auto px-4 py-8 scroll-smooth relative z-10"
-        onScroll={handleScroll}
-        ref={scrollRef}
-      >
-        <div className="max-w-4xl mx-auto space-y-8 pb-32 relative">
-          <AnimatePresence initial={false}>
-            {messages.map((msg) => (
-              <ChatMessage key={msg.id} msg={msg} />
-            ))}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      <ChatInput
-        input={input}
-        isProcessing={isProcessing}
-        onInputChange={setInput}
-        onSend={handleSend}
+    <SidebarProvider>
+      <AppSidebar
+        sessions={sessions}
+        currentSessionId={sessionId}
+        onSelectSession={handleSelectSession}
+        onNewSession={handleNewSession}
+        onDeleteSession={handleDeleteSession}
       />
-    </div>
+      <SidebarInset className="relative flex flex-col h-screen w-full bg-[#050505] text-zinc-100 selection:bg-indigo-500/30 font-sans overflow-hidden">
+        <ChatBackground />
+        <ChatHeader />
+
+        <div
+          className="flex-1 overflow-y-auto px-4 py-8 scroll-smooth relative z-10"
+          onScroll={handleScroll}
+          ref={scrollRef}
+        >
+          <div className="max-w-4xl mx-auto space-y-8 pb-32 relative">
+            <AnimatePresence initial={false}>
+              {messages.map((msg) => (
+                <ChatMessage key={msg.id} msg={msg} />
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <ChatInput
+          input={input}
+          isProcessing={isProcessing}
+          onInputChange={setInput}
+          onSend={handleSend}
+        />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
