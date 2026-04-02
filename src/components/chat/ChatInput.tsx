@@ -15,8 +15,8 @@ export function ChatInput({
   onSend,
 }: ChatInputProps) {
   return (
-    <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent pt-24 z-20">
-      <div className="max-w-4xl mx-auto relative group">
+    <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent pt-24 z-20 pointer-events-none">
+      <div className="max-w-4xl mx-auto relative group pointer-events-auto">
         <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 rounded-[2rem] blur opacity-20 group-focus-within:opacity-40 transition duration-1000 group-hover:duration-200" />
         <div className="relative bg-[#18181b] border border-white/10 rounded-[1.5rem] shadow-2xl overflow-hidden flex items-end">
           <textarea
