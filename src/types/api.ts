@@ -1,6 +1,11 @@
 export interface MovieRecommendation {
   id: number;
   title: string;
+  release_date?: string;
+  popularity?: number;
+  poster_url?: string;
+  overview?: string;
+  link?: string;
 }
 
 export interface ChatMessage {
@@ -35,5 +40,5 @@ export interface ChatResponse {
   stage_trace: string[];
   recommendation_count: number;
   recommendation_cards: MovieRecommendation[];
-  intent_data?: any;
+  intent_data?: Record<string, unknown>;
 }
