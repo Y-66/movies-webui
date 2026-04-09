@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Movies Recommendation Web UI (movies-webui)
 
-## Getting Started
+**MoviesRec Web UI** is a conversational frontend for an AI Movies Recommendation system. It is built with [Next.js](https://nextjs.org) (App Router), React, [Tailwind CSS](https://tailwindcss.com/), and [shadcn/ui](https://ui.shadcn.com/). 
 
-First, run the development server:
+## ✨ Features
 
+- **Conversational Chat Interface:** A clean, modern messaging UI designed for interacting with the Movies Recommendation Agent.
+- **Session Management:** Built-in support for chat sessions with sidebar navigation to view, resume, and delete past conversations.
+- **Rich Output Rendering:** Uses Markdown rendering and Shadcn components for presenting AI recommendations nicely formatted.
+- **Typing Indicators & Animated UI:** Beautiful feedback states using [Framer Motion](https://www.framer.com/motion/) and Lucide React icons.
+
+## 🛠 Tech Stack
+
+- **Framework:** Next.js 14+ (App Router)
+- **Styling:** Tailwind CSS, `tw-animate-css`, `class-variance-authority`
+- **UI Components:** shadcn/ui (Radix UI)
+- **Formatting:** React Markdown, Remark GFM, Rehype Highlight
+
+## 🚀 Getting Started
+
+### Prerequisites
+Make sure you have Node.js 18+ installed on your machine.
+
+### 1. Install dependencies
+Clone the repository and install the dependencies:
+```bash
+npm install
+# or
+yarn install
+# or
+pnpm install
+```
+
+### 2. Configure the Backend (API)
+This web application connects to a backend AI engine (FastAPI/LangGraph) running locally at `http://localhost:8000/api/v1` by default. 
+
+If your backend is hosted elsewhere, you can override the URL by creating a `.env.local` file:
+```env
+NEXT_PUBLIC_API_URL=http://your-backend-server.com/api/v1
+```
+
+> **Note:** For a comprehensive overview of the backend's API structure, capabilities, and data contracts, please refer to the included [API_DOCS.md](./API_DOCS.md) file.
+
+### 3. Run the Development Server
 ```bash
 npm run dev
 # or
 yarn dev
 # or
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result. The application will hot-reload as you make modifications.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📁 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project follows a standard Next.js App Router structure combined with component-driven architecture:
 
-## Learn More
+- **`app/`**: Next.js App Router entry points and layouts.
+- **`components/ui/`**: Base UI elements (shadcn/ui).
+- **`src/components/chat/`**: Core Chat interface components (`ChatBackground`, `ChatInput`, `ChatMessage`, etc.).
+- **`src/components/layout/`**: Application layout shell (e.g., `AppSidebar`).
+- **`src/api/client.ts`**: Centralized API functions for interacting with the MoviesRec backend.
+- **`src/types/`**: Shared TypeScript definitions.
 
-To learn more about Next.js, take a look at the following resources:
+## 🔗 Related Resources
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [shadcn/ui Documentation](https://ui.shadcn.com/docs)
+- Backend Docs: [API_DOCS.md](./API_DOCS.md)
